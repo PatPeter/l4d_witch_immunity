@@ -10,7 +10,8 @@
  *
  * 2. Saferoom: the survivor she is after runs back into the saferoom and she loses focus. When
  *    that happens she is calmed down again: she is replaced by a calm witch with the same health,
- *    at the spot where she first spawned.
+ *    at the spot where she first spawned. Until then, while her target is in the saferoom, no
+ *    survivor can hurt her, so the others can't kill her while she waits at the door.
  *
  * Requires left4dhooks and the Actions extension.
  */
@@ -24,7 +25,7 @@
 #include <left4dhooks>
 #include <actions>
 
-#define PLUGIN_VERSION "1.0"
+#define PLUGIN_VERSION "1.1"
 #define TEAM_SURVIVOR  2
 #define MAX_EDICTS     2049
 #define CHECK_INTERVAL 0.25
@@ -41,6 +42,7 @@ public Plugin myinfo =
 ConVar g_cvEnable;
 ConVar g_cvRange;
 ConVar g_cvSaferoom;
+ConVar g_cvHidingImmune;
 ConVar g_cvCalm;
 ConVar g_cvCalmDelay;
 ConVar g_cvCalmSpot;
@@ -76,6 +78,8 @@ public void OnPluginStart()
 		"A witch that is not angry yet ignores damage and bile from survivors farther away than this (units). 0 = no range limit.", _, true, 0.0);
 	g_cvSaferoom  = CreateConVar("l4d_witch_immunity_saferoom", "1",
 		"1 = a witch that is not angry yet also ignores damage and bile from survivors standing in a saferoom.", _, true, 0.0, true, 1.0);
+	g_cvHidingImmune = CreateConVar("l4d_witch_immunity_hiding_immune", "1",
+		"1 = an angry witch can't be hurt by any survivor while her target is standing in a saferoom.", _, true, 0.0, true, 1.0);
 	g_cvCalm      = CreateConVar("l4d_witch_immunity_calm", "1",
 		"1 = calm an angry witch down again when she loses focus on her target (target hides in a saferoom, or she gives up while the target is still standing).", _, true, 0.0, true, 1.0);
 	g_cvCalmDelay = CreateConVar("l4d_witch_immunity_calm_delay", "2.0",
@@ -184,11 +188,14 @@ public Action L4D2_Infected_HitByVomitJar(int victim, int &attacker)
 
 bool ShouldIgnoreAttacker(int witch, int attacker)
 {
-	if (!g_cvEnable.BoolValue || !IsTrackedWitch(witch) || g_bAngry[witch])
+	if (!g_cvEnable.BoolValue || !IsTrackedWitch(witch))
 		return false;
 	if (attacker < 1 || attacker > MaxClients || !IsClientInGame(attacker)
 		|| GetClientTeam(attacker) != TEAM_SURVIVOR)
 		return false;
+
+	if (g_bAngry[witch])
+		return g_cvHidingImmune.BoolValue && IsTargetHiding(witch, attacker);
 
 	float attackerPos[3], witchPos[3];
 	GetClientAbsOrigin(attacker, attackerPos);
@@ -218,6 +225,33 @@ bool ShouldIgnoreAttacker(int witch, int attacker)
 bool IsPositionInSaferoom(float pos[3])
 {
 	return L4D_IsPositionInFirstCheckpoint(pos) || L4D_IsPositionInLastCheckpoint(pos);
+}
+
+// An angry witch whose target is standing in a saferoom can't be hurt by any survivor, so the
+// others can't kill her while she is stuck waiting at the door. Logged at most every 2 s.
+bool IsTargetHiding(int witch, int attacker)
+{
+	int target = GetUprightTarget(witch);
+	if (target == 0)
+		return false;
+
+	float pos[3];
+	GetClientAbsOrigin(target, pos);
+	if (!IsPositionInSaferoom(pos))
+		return false;
+
+	if (g_cvLog.BoolValue)
+	{
+		static float s_fLastLog[MAXPLAYERS + 1];
+		float now = GetGameTime();
+		if (now - s_fLastLog[attacker] > 2.0 || now < s_fLastLog[attacker])
+		{
+			s_fLastLog[attacker] = now;
+			LogMessage("Blocked hit on angry witch %d by %N: her target %N is in the saferoom.",
+				witch, attacker, target);
+		}
+	}
+	return true;
 }
 
 // ---------------------------------------------------------------------------------------------

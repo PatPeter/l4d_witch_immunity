@@ -25,7 +25,9 @@ There are no tests -- verify in-game. `.gitignore` is a whitelist: add new track
   `L4D2_Infected_HitByVomitJar` block the hit while she is not angry and the survivor attacker
   is farther than `_range` (3D, feet to feet) or in a saferoom (`L4D_IsPositionIn{First,Last}Checkpoint`).
   Blocking `OnTakeDamage` keeps the NextBot `OnInjured` event from firing, so she isn't startled.
-  Once angry, damage is normal.
+  Once angry, damage is normal, except that with `_hiding_immune` no survivor can hurt her
+  (or bile her) while her target is standing in a saferoom (`IsTargetHiding`), so the others
+  can't kill her while she waits at the door before she is calmed.
 - **Fix 2, lost focus** -- two triggers, both only while her target is alive and standing (not
   incapped or hanging): (a) `Timer_Check` (every 0.25 s) sees the target in a saferoom for
   `_calm_delay` seconds; (b) Actions' `OnActionCreated` sees the witch start `WitchRetreat`,

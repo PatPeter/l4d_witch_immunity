@@ -9,7 +9,8 @@ A SourceMod plugin for Left 4 Dead 2 that fixes two witch exploits (found on Dea
    saferoom. She can't be hurt or startled from there. Once she is angry, anyone can shoot her.
 2. **Saferoom.** The survivor she is after runs back into the saferoom and she loses focus. When
    that happens she calms down again: she is replaced by a calm witch with the same health, at
-   the spot where she first spawned.
+   the spot where she first spawned. Until then, while her target is in the saferoom, no
+   survivor can hurt her, so the others can't kill her while she waits at the door.
 
 Requires [left4dhooks](https://forums.alliedmods.net/showthread.php?t=321696) and the
 [Actions](https://forums.alliedmods.net/showthread.php?t=336374) extension.
@@ -21,6 +22,7 @@ Requires [left4dhooks](https://forums.alliedmods.net/showthread.php?t=321696) an
 | `l4d_witch_immunity_enable` | `1` | 1 = on, 0 = off. |
 | `l4d_witch_immunity_range` | `600` | A calm witch ignores damage and bile from survivors farther away than this (units). 0 = no range limit. |
 | `l4d_witch_immunity_saferoom` | `1` | A calm witch also ignores damage and bile from survivors standing in a saferoom. |
+| `l4d_witch_immunity_hiding_immune` | `1` | An angry witch can't be hurt by any survivor while her target is standing in a saferoom. |
 | `l4d_witch_immunity_calm` | `1` | Calm an angry witch down again when she loses focus on her target. |
 | `l4d_witch_immunity_calm_delay` | `2.0` | Seconds her target must stay in a saferoom before she calms down. |
 | `l4d_witch_immunity_calm_spot` | `0` | Where the calmed witch sits: 0 = where she first spawned, 1 = where she is now. |
