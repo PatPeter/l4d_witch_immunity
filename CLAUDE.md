@@ -16,6 +16,11 @@ extension (`actions.ext.2.l4d2.so`, include `actions.inc`), both installed on th
 l4d_witch_immunity` to the `left4dead2` screen session. `./build.sh --no-push` compiles only.
 There are no tests -- verify in-game. `.gitignore` is a whitelist: add new tracked files to it.
 
+Because the name has no `l4d2_` prefix, `build.sh` pushes to and reloads on **both** the L4D2 server
+(`left4dead2`) and the L4D server (`left4dead`). It always compiles with the L4D2 server's compiler and
+includes. `SERVER_SM=/path/to/addons/sourcemod` pushes to that one server only; `SERVER_SCREEN=name`
+names its screen session.
+
 ## Plugin Architecture
 
 - **Tracking** -- every `witch` entity is tracked from `SpawnPost` by index, with its entity
